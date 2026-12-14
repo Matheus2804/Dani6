@@ -46,7 +46,7 @@ h2{font-size:1.1rem;margin:22px 0 10px}
 .tr{font-size:1.6rem;font-weight:800;margin:2px 0 10px}
 .blk{background:#f7f8fc;border-radius:12px;padding:9px 12px;margin-bottom:8px;font-size:.95rem}
 .blk b{display:block;font-size:.75rem;text-transform:uppercase;letter-spacing:.05em;color:var(--mut)}
-.blk.tip{background:var(--midbg)}
+.blk.tip{background:var(--midbg)}.blk.ans{background:var(--okbg)}
 .blk i{color:var(--mut)}
 .mini{background:none;border:none;cursor:pointer;font-size:1rem;padding:0 4px}
 .qa{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;margin-top:14px}
@@ -71,6 +71,29 @@ h2{font-size:1.1rem;margin:22px 0 10px}
 .toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:10px 16px;border-radius:99px;font-size:.9rem;opacity:0;pointer-events:none;transition:opacity .3s;z-index:9;max-width:90%}
 .toast.on{opacity:1}
 .reset{margin-top:30px;background:none;border:none;color:var(--mut);text-decoration:underline;cursor:pointer;font:inherit;font-size:.8rem}
+#rooms .cat .ic,#hwWeeks .cat .ic{font-size:1.8rem}
+.tabs{display:flex;gap:8px;margin-bottom:16px}
+.tab{flex:1;padding:11px 8px;border-radius:12px;border:2px solid var(--line);background:var(--card);font:inherit;font-weight:700;cursor:pointer;color:var(--mut)}
+.tab.on{background:var(--pri);color:#fff;border-color:var(--pri)}
+#hwWeeks .cat:disabled{opacity:.6;cursor:default}#hwWeeks .cat:disabled:hover{border-color:var(--line);background:var(--card)}
+.cat .ct{color:var(--mut)}.cat.all .ct{color:#e0e3ff}
+.hwintro{background:var(--pri2);border-radius:14px;padding:14px 16px;margin-bottom:12px}
+.hwintro p{margin:8px 0 10px;font-size:1.02rem}
+.hwprog{font-weight:600;margin:6px 0 10px;color:var(--mut)}
+.hq{display:flex;gap:10px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px;margin-bottom:10px}
+.hqn{flex:none;width:28px;height:28px;border-radius:50%;background:var(--pri);color:#fff;font-weight:700;display:flex;align-items:center;justify-content:center;font-size:.9rem}
+.hqb{flex:1;min-width:0}
+.hqt{font-weight:600;margin-bottom:4px}
+.hqh{font-size:.85rem;color:var(--mut);margin-bottom:8px}
+.hrow{display:flex;gap:8px;flex-wrap:wrap}
+.hin{flex:1;min-width:140px;padding:10px 12px;border-radius:12px;border:2px solid var(--line);font:inherit}
+.hin.ok{border-color:var(--ok);background:var(--okbg)}.hin.bad{border-color:var(--bad);background:var(--badbg)}
+.hta{width:100%;min-height:90px;padding:10px 12px;border-radius:12px;border:2px solid var(--line);font:inherit;margin-bottom:8px;resize:vertical}
+.fb.good{color:var(--ok)}.fb.wrong{color:var(--bad)}
+.fb span{font-weight:500;color:var(--ink)}
+.hwdone{background:var(--okbg);border:1px solid var(--ok);border-radius:14px;padding:14px;text-align:center;margin-top:6px}
+.hwdone .spk{margin-top:10px}
+.model{background:var(--midbg);border-radius:12px;padding:9px 12px;margin-top:8px;font-size:.95rem}
 [hidden]{display:none!important}
 </style>
 </head>
@@ -79,6 +102,11 @@ h2{font-size:1.1rem;margin:22px 0 10px}
  <h1>📚 Flashcards de Inglês</h1>
  <p class="sub">Olá, <b id="who"></b>! Vamos praticar?</p>
 
+ <div class="tabs">
+  <button class="tab on" id="tabFc">🃏 Flashcards</button>
+  <button class="tab" id="tabHw">📝 Homeworks</button>
+ </div>
+ <div id="fcView">
  <div class="stats">
   <div class="stat n"><b id="sNew">0</b><span>🆕 palavras novas</span></div>
   <div class="stat r"><b id="sRev">0</b><span>🔁 para rever</span></div>
@@ -94,6 +122,13 @@ h2{font-size:1.1rem;margin:22px 0 10px}
   <div class="cats" id="cats"></div>
  </section>
 
+ <section id="rooms" hidden>
+  <button class="back-btn" id="roomsBack">← Voltar às categorias</button>
+  <h2 style="margin-top:6px">🏠 Partes da casa</h2>
+  <p class="sub" style="margin-top:-4px">Escolha um cômodo para ver os cards.</p>
+  <div class="cats" id="roomGrid"></div>
+ </section>
+
  <section id="study" hidden>
   <button class="back-btn" id="backBtn">← Voltar às categorias</button>
   <div id="stage"></div>
@@ -104,13 +139,28 @@ h2{font-size:1.1rem;margin:22px 0 10px}
   <div class="dict" id="dict"></div>
  </section>
 
+ </div>
+
+ <div id="hwView" hidden>
+  <section id="hwList">
+   <h2 style="margin-top:0">📝 Homeworks <small style="font-weight:400;color:var(--mut)">dezembro 2026</small></h2>
+   <p class="sub" style="margin-top:-4px">Uma tarefa por semana, sempre começando na segunda-feira. Toque na semana para abrir.</p>
+   <div class="cats" id="hwWeeks"></div>
+  </section>
+  <section id="hwSec" hidden>
+   <button class="back-btn" id="hwBack">← Voltar às semanas</button>
+   <h2 id="hwTitle" style="margin-top:6px"></h2>
+   <div id="hwBody"></div>
+  </section>
+ </div>
+
  <button class="reset" id="resetBtn">Apagar meu progresso</button>
 </div>
 <div class="toast" id="toast"></div>
 
 <script>
-const DATA = {"name": "Dani", "cats": {"adjectives": {"en": "Adjectives", "pt": "Adjetivos", "icon": "🎨"}, "present": {"en": "Simple Present Verbs", "pt": "Verbos no presente", "icon": "▶️"}, "past": {"en": "Simple Past Verbs", "pt": "Verbos no passado", "icon": "⏪"}, "thereis": {"en": "There is / There are", "pt": "Há / Existem", "icon": "📍"}, "questions": {"en": "Basic Questions", "pt": "Perguntas básicas", "icon": "❓"}}, "cards": [{"c": "adjectives", "w": "Happy", "t": "Feliz", "ex": "I am happy.", "tip": "Usa-se com o verbo 'to be': I am happy.", "s": "She is happy today.", "sp": "Ela está feliz hoje."}, {"c": "adjectives", "w": "Tired", "t": "Cansado", "ex": "I am tired.", "tip": "Em inglês, 'tired' e 'cansado' são usados com 'to be'.", "s": "I am tired after work.", "sp": "Estou cansado depois do trabalho."}, {"c": "adjectives", "w": "Big", "t": "Grande", "ex": "A big house.", "tip": "Adjetivo vem antes do substantivo: a big house.", "s": "They have a big dog.", "sp": "Eles têm um cachorro grande."}, {"c": "adjectives", "w": "Small", "t": "Pequeno", "ex": "A small car.", "tip": "Contrário de big.", "s": "My room is small.", "sp": "Meu quarto é pequeno."}, {"c": "adjectives", "w": "Beautiful", "t": "Bonito / lindo", "ex": "A beautiful city.", "tip": "Serve para pessoas e lugares.", "s": "The beach is beautiful.", "sp": "A praia é linda."}, {"c": "adjectives", "w": "Cold", "t": "Frio", "ex": "It is cold.", "tip": "Para o clima usamos 'it is'. Para sensação, 'I am cold'.", "s": "It is cold in the morning.", "sp": "Faz frio de manhã."}, {"c": "adjectives", "w": "Hungry", "t": "Com fome", "ex": "I am hungry.", "tip": "Em inglês é 'estar faminto' (to be + hungry), não 'ter fome'.", "s": "The kids are hungry.", "sp": "As crianças estão com fome."}, {"c": "adjectives", "w": "Busy", "t": "Ocupado", "ex": "I am busy.", "tip": "Também serve para lugares movimentados: a busy street.", "s": "He is busy at work.", "sp": "Ele está ocupado no trabalho."}, {"c": "present", "w": "Work", "t": "Trabalhar", "ex": "I work every day.", "tip": "Para he/she/it, acrescente -s: she works.", "s": "I work in an office.", "sp": "Eu trabalho em um escritório."}, {"c": "present", "w": "Study", "t": "Estudar", "ex": "I study English.", "tip": "Com he/she/it: studies (y vira ies).", "s": "She studies at night.", "sp": "Ela estuda à noite."}, {"c": "present", "w": "Live", "t": "Morar / viver", "ex": "I live here.", "tip": "Para 'morar em cidade' use 'live in'.", "s": "We live in Santa Catarina.", "sp": "Nós moramos em Santa Catarina."}, {"c": "present", "w": "Eat", "t": "Comer", "ex": "I eat breakfast.", "tip": "Não leva 'to'. Passado: ate.", "s": "They eat lunch at noon.", "sp": "Eles almoçam ao meio-dia."}, {"c": "present", "w": "Drink", "t": "Beber", "ex": "I drink water.", "tip": "Passado: drank.", "s": "He drinks coffee in the morning.", "sp": "Ele bebe café de manhã."}, {"c": "present", "w": "Like", "t": "Gostar", "ex": "I like pizza.", "tip": "Depois de 'like' vem o que você gosta. Com he/she: likes.", "s": "She likes music.", "sp": "Ela gosta de música."}, {"c": "present", "w": "Go", "t": "Ir", "ex": "I go to school.", "tip": "Com he/she/it vira 'goes'. Passado irregular: went.", "s": "We go to the park on Sundays.", "sp": "Nós vamos ao parque aos domingos."}, {"c": "present", "w": "Have", "t": "Ter", "ex": "I have a car.", "tip": "Com he/she/it vira 'has'.", "s": "She has two brothers.", "sp": "Ela tem dois irmãos."}, {"c": "past", "w": "Went", "t": "Foi / fui", "ex": "I went to the park.", "tip": "Passado irregular de go. Não existe 'goed'.", "s": "We went to the beach yesterday.", "sp": "Nós fomos à praia ontem."}, {"c": "past", "w": "Ate", "t": "Comeu / comi", "ex": "I ate pizza.", "tip": "Passado irregular de eat. Pronúncia: 'eit'.", "s": "He ate lunch at home.", "sp": "Ele almoçou em casa."}, {"c": "past", "w": "Saw", "t": "Viu / vi", "ex": "I saw a movie.", "tip": "Passado irregular de see.", "s": "She saw her friend yesterday.", "sp": "Ela viu a amiga ontem."}, {"c": "past", "w": "Had", "t": "Teve / tive", "ex": "I had a good day.", "tip": "Passado de have. Serve para todas as pessoas.", "s": "They had a big party.", "sp": "Eles tiveram uma grande festa."}, {"c": "past", "w": "Studied", "t": "Estudou / estudei", "ex": "I studied last night.", "tip": "Regular: study vira studied (y vira ied).", "s": "We studied English yesterday.", "sp": "Nós estudamos inglês ontem."}, {"c": "past", "w": "Worked", "t": "Trabalhou / trabalhei", "ex": "I worked on Saturday.", "tip": "Verbo regular: acrescente -ed.", "s": "He worked all day.", "sp": "Ele trabalhou o dia todo."}, {"c": "past", "w": "Drank", "t": "Bebeu / bebi", "ex": "I drank juice.", "tip": "Passado irregular de drink.", "s": "She drank a glass of water.", "sp": "Ela bebeu um copo de água."}, {"c": "past", "w": "Played", "t": "Jogou / brincou / tocou", "ex": "I played soccer.", "tip": "Regular: play + ed. Serve para jogar, brincar e tocar instrumentos.", "s": "The kids played in the yard.", "sp": "As crianças brincaram no quintal."}, {"c": "thereis", "w": "There is", "t": "Há / existe (singular)", "ex": "There is a book on the table.", "tip": "Use com singular: there is a cat, there is a bank.", "s": "There is a bank near my house.", "sp": "Há um banco perto da minha casa."}, {"c": "thereis", "w": "There are", "t": "Há / existem (plural)", "ex": "There are two books.", "tip": "Use com plural.", "s": "There are five students in the class.", "sp": "Há cinco alunos na sala."}, {"c": "thereis", "w": "There isn't", "t": "Não há (singular)", "ex": "There isn't a bus.", "tip": "Forma negativa de there is.", "s": "There isn't a park here.", "sp": "Não há um parque aqui."}, {"c": "thereis", "w": "There aren't", "t": "Não há (plural)", "ex": "There aren't any chairs.", "tip": "Negativa no plural. Combine com 'any'.", "s": "There aren't any shops on this street.", "sp": "Não há lojas nesta rua."}, {"c": "thereis", "w": "Is there...?", "t": "Existe...? / Há...?", "ex": "Is there a bank here?", "tip": "Na pergunta, 'is' vem antes de 'there'.", "s": "Is there a bathroom here?", "sp": "Há um banheiro aqui?"}, {"c": "questions", "w": "How are you?", "t": "Como você está?", "ex": "How are you today?", "tip": "Cumprimento mais comum. Resposta: I'm fine, thank you.", "s": "Hi Ana! How are you?", "sp": "Oi, Ana! Como você está?"}, {"c": "questions", "w": "I'm fine, thank you", "t": "Estou bem, obrigado(a)", "ex": "I'm fine, thank you. And you?", "tip": "Resposta padrão para 'How are you?'.", "s": "I'm fine, thank you. And you?", "sp": "Estou bem, obrigado. E você?"}, {"c": "questions", "w": "Where are you from?", "t": "De onde você é?", "ex": "Where are you from?", "tip": "Resposta: I'm from + lugar. Ex.: I'm from Brazil.", "s": "Where are you from? I'm from Brazil.", "sp": "De onde você é? Eu sou do Brasil."}, {"c": "questions", "w": "What is your name?", "t": "Qual é o seu nome?", "ex": "What is your name?", "tip": "Resposta: My name is... ou I'm...", "s": "Hello! What is your name?", "sp": "Olá! Qual é o seu nome?"}, {"c": "questions", "w": "How old are you?", "t": "Quantos anos você tem?", "ex": "How old are you?", "tip": "Em inglês usa-se 'to be': I am 25 years old.", "s": "How old are you? I am thirty.", "sp": "Quantos anos você tem? Tenho trinta."}, {"c": "questions", "w": "Where do you live?", "t": "Onde você mora?", "ex": "Where do you live?", "tip": "Resposta: I live in + cidade.", "s": "Where do you live? I live in Concórdia.", "sp": "Onde você mora? Eu moro em Concórdia."}, {"c": "questions", "w": "What do you do?", "t": "Qual é a sua profissão?", "ex": "What do you do?", "tip": "Pergunta sobre trabalho, não sobre o que você faz agora.", "s": "What do you do? I am a teacher.", "sp": "Qual é a sua profissão? Sou professora."}, {"c": "questions", "w": "Do you speak English?", "t": "Você fala inglês?", "ex": "Do you speak English?", "tip": "Resposta curta: Yes, I do. / No, I don't.", "s": "Excuse me, do you speak English?", "sp": "Com licença, você fala inglês?"}, {"c": "questions", "w": "What time is it?", "t": "Que horas são?", "ex": "What time is it?", "tip": "Resposta: It is + hora. Ex.: It is 3 o'clock.", "s": "Excuse me, what time is it?", "sp": "Com licença, que horas são?"}, {"c": "questions", "w": "Nice to meet you", "t": "Prazer em conhecer você", "ex": "Nice to meet you.", "tip": "Dito na primeira vez que você conhece alguém.", "s": "Hi, I'm Dani. Nice to meet you.", "sp": "Oi, eu sou a Dani. Prazer em conhecer você."}]};
-const GOAL = 10, DAY = 86400000;
+const DATA = {"name": "Dani", "goal": 5, "cats": {"questions": {"en": "Important Questions", "pt": "Perguntas importantes", "icon": "❓"}, "verbs": {"en": "Verbs", "pt": "Verbos", "icon": "🏃"}, "words": {"en": "New Words", "pt": "Palavras novas", "icon": "✨"}, "house": {"en": "Parts of the House", "pt": "Partes da casa", "icon": "🏠"}}, "rooms": {"living": {"en": "Living Room", "pt": "Sala de estar", "icon": "🛋️"}, "bedroom": {"en": "Bedroom", "pt": "Quarto", "icon": "🛏️"}, "kitchen": {"en": "Kitchen", "pt": "Cozinha", "icon": "🍳"}, "bathroom": {"en": "Bathroom", "pt": "Banheiro", "icon": "🚿"}}, "cards": [{"c": "questions", "w": "What's your name?", "t": "Qual é o seu nome?", "ex": "What's your name?", "tip": "Pergunta mais comum ao conhecer alguém. 'What's' = what is.", "s": "Hi! What's your name?", "sp": "Oi! Qual é o seu nome?", "ans": "My name is Dani. / I'm Dani."}, {"c": "questions", "w": "What's your last name?", "t": "Qual é o seu sobrenome?", "ex": "What's your last name?", "tip": "'Last name' = sobrenome. Também se diz 'surname'.", "s": "What's your last name?", "sp": "Qual é o seu sobrenome?", "ans": "My last name is Silva."}, {"c": "questions", "w": "What's your telephone number?", "t": "Qual é o seu número de telefone?", "ex": "What's your telephone number?", "tip": "No dia a dia fala-se 'phone number'. Os números são ditos um a um.", "s": "What's your phone number?", "sp": "Qual é o seu número de telefone?", "ans": "It's 5-5-4-9, 9-8-7-6, 5-4-3-2."}, {"c": "questions", "w": "What's your email?", "t": "Qual é o seu e-mail?", "ex": "What's your email?", "tip": "@ = 'at' e ponto = 'dot'. Ex.: dani at gmail dot com.", "s": "What's your email address?", "sp": "Qual é o seu endereço de e-mail?", "ans": "It's dani at gmail dot com."}, {"c": "questions", "w": "Do you like pizza?", "t": "Você gosta de pizza?", "ex": "Do you like pizza?", "tip": "Pergunta com 'Do you like...?' + coisa. Troque 'pizza' por qualquer comida.", "s": "Do you like pizza?", "sp": "Você gosta de pizza?", "ans": "Yes, I do. / No, I don't."}, {"c": "questions", "w": "How are you?", "t": "Como você está?", "ex": "How are you?", "tip": "Cumprimento mais usado. Pergunte de volta com 'And you?'.", "s": "Hi Ana! How are you?", "sp": "Oi, Ana! Como você está?", "ans": "I'm fine, thank you. And you?"}, {"c": "questions", "w": "Where are you from?", "t": "De onde você é?", "ex": "Where are you from?", "tip": "Responda com 'I'm from' + país ou cidade.", "s": "Where are you from?", "sp": "De onde você é?", "ans": "I'm from Brazil."}, {"c": "verbs", "w": "Listen to", "t": "Escutar / ouvir", "ex": "I listen to music.", "tip": "'Listen' sempre vem com 'to': listen to music, listen to me.", "s": "She listens to music every day.", "sp": "Ela escuta música todo dia."}, {"c": "verbs", "w": "Like", "t": "Gostar", "ex": "I like coffee.", "tip": "Com he/she/it: likes. Gostar de fazer algo: like + verbo-ing.", "s": "He likes pizza.", "sp": "Ele gosta de pizza."}, {"c": "verbs", "w": "Go", "t": "Ir", "ex": "I go to school.", "tip": "Com he/she/it vira 'goes'. Usa 'to' para lugares: go to school.", "s": "We go to the beach on Sundays.", "sp": "Nós vamos à praia aos domingos."}, {"c": "verbs", "w": "Visit", "t": "Visitar", "ex": "I visit my grandma.", "tip": "Vem antes da pessoa ou do lugar, sem preposição.", "s": "They visit their friends on Saturday.", "sp": "Eles visitam os amigos no sábado."}, {"c": "verbs", "w": "Wake up", "t": "Acordar", "ex": "I wake up at seven.", "tip": "Em inglês são duas palavras: wake + up. Com he/she/it: wakes up.", "s": "I wake up early on Monday.", "sp": "Eu acordo cedo na segunda."}, {"c": "verbs", "w": "Eat", "t": "Comer", "ex": "I eat rice and beans.", "tip": "Passado: ate. Nunca use 'to' depois: I eat pizza.", "s": "She eats lunch at noon.", "sp": "Ela almoça ao meio-dia."}, {"c": "verbs", "w": "Love", "t": "Amar / adorar", "ex": "I love my family.", "tip": "Mais forte que 'like'. Pode usar para coisas: I love pizza!", "s": "I love chocolate.", "sp": "Eu adoro chocolate."}, {"c": "verbs", "w": "Hate", "t": "Odiar", "ex": "I hate mosquitoes.", "tip": "O contrário de love. Com he/she/it: hates.", "s": "He hates cold weather.", "sp": "Ele odeia tempo frio."}, {"c": "verbs", "w": "Cook", "t": "Cozinhar", "ex": "I cook dinner.", "tip": "Também é substantivo: cook = cozinheiro(a).", "s": "My mother cooks very well.", "sp": "Minha mãe cozinha muito bem."}, {"c": "verbs", "w": "Travel", "t": "Viajar", "ex": "I travel in July.", "tip": "Com he/she/it: travels. Substantivo: trip = viagem.", "s": "They travel to Rio every year.", "sp": "Eles viajam para o Rio todo ano."}, {"c": "words", "w": "Nice", "t": "Legal / agradável", "ex": "Nice to meet you.", "tip": "Serve para pessoas, lugares e coisas. 'Nice to meet you' = prazer em conhecer.", "s": "This is a nice place.", "sp": "Este é um lugar agradável."}, {"c": "words", "w": "Cool", "t": "Legal / bacana", "ex": "That's cool!", "tip": "Informal e muito usado pelos jovens. Também significa 'fresco' (temperatura).", "s": "Your shoes are cool!", "sp": "Seus tênis são legais!"}, {"c": "words", "w": "Hello", "t": "Olá", "ex": "Hello, how are you?", "tip": "Cumprimento universal. Mais informal: 'Hi'.", "s": "Hello! My name is Dani.", "sp": "Olá! Meu nome é Dani."}, {"c": "words", "w": "Goodbye", "t": "Tchau / adeus", "ex": "Goodbye, see you!", "tip": "Informal: 'bye'. 'See you later' = até mais.", "s": "Goodbye! See you tomorrow.", "sp": "Tchau! Até amanhã."}, {"c": "words", "w": "Please", "t": "Por favor", "ex": "Water, please.", "tip": "Vem no começo ou no fim do pedido.", "s": "Open the door, please.", "sp": "Abra a porta, por favor."}, {"c": "words", "w": "Thank you", "t": "Obrigado(a)", "ex": "Thank you very much.", "tip": "Serve para homem e mulher. Resposta: 'You're welcome'.", "s": "Thank you for your help.", "sp": "Obrigada pela sua ajuda."}, {"c": "words", "w": "Sorry", "t": "Desculpa", "ex": "I'm sorry.", "tip": "Usado ao errar ou ao dar uma má notícia.", "s": "Sorry, I'm late.", "sp": "Desculpa, estou atrasada."}, {"c": "words", "w": "Yes", "t": "Sim", "ex": "Yes, I do.", "tip": "Resposta curta: Yes, I do. / Yes, I am.", "s": "Yes, I like pizza.", "sp": "Sim, eu gosto de pizza."}, {"c": "words", "w": "No", "t": "Não", "ex": "No, thank you.", "tip": "Para recusar com educação: 'No, thank you'.", "s": "No, I don't like coffee.", "sp": "Não, eu não gosto de café."}, {"c": "words", "w": "Friend", "t": "Amigo(a)", "ex": "My best friend.", "tip": "'Best friend' = melhor amigo(a). Plural: friends.", "s": "She is my friend.", "sp": "Ela é minha amiga."}, {"c": "words", "w": "Family", "t": "Família", "ex": "My family is big.", "tip": "Fala-se 'FÉ-mi-li' (3 sílabas).", "s": "I love my family.", "sp": "Eu amo minha família."}, {"c": "words", "w": "Water", "t": "Água", "ex": "A glass of water.", "tip": "Pronúncia americana: 'uó-ra'.", "s": "I drink water every day.", "sp": "Eu bebo água todo dia."}, {"c": "words", "w": "House", "t": "Casa", "ex": "A big house.", "tip": "'House' é a construção. 'Home' é o lar.", "s": "My house is near the park.", "sp": "Minha casa é perto do parque."}, {"c": "words", "w": "Today", "t": "Hoje", "ex": "I study today.", "tip": "Também: tomorrow (amanhã), yesterday (ontem).", "s": "Today is a nice day.", "sp": "Hoje é um dia agradável."}, {"c": "house", "room": "living", "w": "Living room", "t": "Sala de estar", "ex": "Where do you watch TV? — In the living room.", "tip": "É a sala onde a família relaxa. Pronúncia: 'LI-ving rum'.", "s": "There is a big couch in the living room.", "sp": "Há um sofá grande na sala de estar.", "ans": "I watch TV in the living room."}, {"c": "house", "room": "living", "w": "Television", "t": "Televisão", "ex": "Turn on the television.", "tip": "No dia a dia se diz 'TV' (ti-vi).", "s": "There is a television in the living room.", "sp": "Há uma televisão na sala."}, {"c": "house", "room": "living", "w": "Rug", "t": "Tapete", "ex": "A soft rug.", "tip": "'Rug' é o tapete pequeno no chão. 'Carpet' cobre o piso todo.", "s": "There is a rug under the couch.", "sp": "Há um tapete embaixo do sofá."}, {"c": "house", "room": "living", "w": "Couch", "t": "Sofá", "ex": "Sit on the couch.", "tip": "Também se diz 'sofa'. Os dois são iguais.", "s": "There is a big couch in the living room.", "sp": "Há um sofá grande na sala."}, {"c": "house", "room": "living", "w": "Armchair", "t": "Poltrona", "ex": "A comfortable armchair.", "tip": "Arm (braço) + chair (cadeira): cadeira com braços.", "s": "There are two armchairs near the window.", "sp": "Há duas poltronas perto da janela."}, {"c": "house", "room": "living", "w": "Window", "t": "Janela", "ex": "Open the window.", "tip": "Plural: windows. Pronúncia: 'UIN-dô'.", "s": "There is a big window in the living room.", "sp": "Há uma janela grande na sala."}, {"c": "house", "room": "living", "w": "Lamp", "t": "Abajur / luminária", "ex": "Turn on the lamp.", "tip": "Luz pequena de mesa ou de chão.", "s": "There is a lamp next to the couch.", "sp": "Há um abajur ao lado do sofá."}, {"c": "house", "room": "bedroom", "w": "Bedroom", "t": "Quarto", "ex": "Where do you sleep? — In the bedroom.", "tip": "'Bed' (cama) + 'room' (cômodo) = quarto.", "s": "There is a bed in my bedroom.", "sp": "Há uma cama no meu quarto.", "ans": "I sleep in the bedroom."}, {"c": "house", "room": "bedroom", "w": "Bed", "t": "Cama", "ex": "Make the bed.", "tip": "'Go to bed' = ir dormir. 'Make the bed' = arrumar a cama.", "s": "There is a bed in the bedroom.", "sp": "Há uma cama no quarto."}, {"c": "house", "room": "bedroom", "w": "Closet", "t": "Armário de roupas", "ex": "Put your clothes in the closet.", "tip": "Também se diz 'wardrobe', principalmente no inglês britânico.", "s": "There is a closet next to the bed.", "sp": "Há um armário de roupas ao lado da cama."}, {"c": "house", "room": "bedroom", "w": "Bedside table", "t": "Criado-mudo", "ex": "A small bedside table.", "tip": "Bed + side + table: a mesinha ao lado da cama.", "s": "There are two bedside tables in the bedroom.", "sp": "Há dois criados-mudos no quarto."}, {"c": "house", "room": "bedroom", "w": "Lamp", "t": "Abajur (de cabeceira)", "ex": "Turn off the lamp.", "tip": "No quarto, o abajur fica em cima do criado-mudo.", "s": "There is a lamp on the bedside table.", "sp": "Há um abajur no criado-mudo."}, {"c": "house", "room": "bedroom", "w": "Pillow", "t": "Travesseiro", "ex": "A soft pillow.", "tip": "Dois 'l' juntos: 'PI-lou'. Plural: pillows.", "s": "There are two pillows on the bed.", "sp": "Há dois travesseiros na cama."}, {"c": "house", "room": "bedroom", "w": "Blanket", "t": "Cobertor", "ex": "A warm blanket.", "tip": "Usado em dias frios para se cobrir.", "s": "There is a blanket on the bed.", "sp": "Há um cobertor na cama."}, {"c": "house", "room": "bedroom", "w": "Curtains", "t": "Cortinas", "ex": "Close the curtains.", "tip": "Quase sempre no plural, porque são um par de panos.", "s": "There are blue curtains in the bedroom.", "sp": "Há cortinas azuis no quarto."}, {"c": "house", "room": "bedroom", "w": "Alarm clock", "t": "Despertador", "ex": "Set the alarm clock.", "tip": "Alarm (alarme) + clock (relógio). 'Set' = programar.", "s": "There is an alarm clock on the bedside table.", "sp": "Há um despertador no criado-mudo."}, {"c": "house", "room": "kitchen", "w": "Kitchen", "t": "Cozinha", "ex": "Where do you cook? — In the kitchen.", "tip": "Pronúncia: 'KI-tchen'. O 't' é quase mudo.", "s": "There is a fridge in the kitchen.", "sp": "Há uma geladeira na cozinha.", "ans": "I cook in the kitchen."}, {"c": "house", "room": "kitchen", "w": "Fridge", "t": "Geladeira", "ex": "Put the milk in the fridge.", "tip": "Forma curta de 'refrigerator'. É a mais usada.", "s": "There is some milk in the fridge.", "sp": "Há um pouco de leite na geladeira."}, {"c": "house", "room": "kitchen", "w": "Stove", "t": "Fogão", "ex": "Turn on the stove.", "tip": "É onde ficam as bocas do fogão. Cuidado: está quente!", "s": "There is a pan on the stove.", "sp": "Há uma panela no fogão."}, {"c": "house", "room": "kitchen", "w": "Oven", "t": "Forno", "ex": "Bake a cake in the oven.", "tip": "Pronúncia: 'Á-ven'. Serve para assar bolos e pizzas.", "s": "There is a pizza in the oven.", "sp": "Há uma pizza no forno."}, {"c": "house", "room": "kitchen", "w": "Microwave", "t": "Micro-ondas", "ex": "Heat the food in the microwave.", "tip": "Pode ser dito só 'microwave'. 'Heat up' = esquentar.", "s": "There is a microwave on the table.", "sp": "Há um micro-ondas na mesa."}, {"c": "house", "room": "kitchen", "w": "Sink", "t": "Pia", "ex": "Wash the dishes in the sink.", "tip": "'Sink' é a pia da cozinha e também a do banheiro.", "s": "There are some dishes in the sink.", "sp": "Há algumas louças na pia."}, {"c": "house", "room": "kitchen", "w": "Cupboard", "t": "Armário da cozinha", "ex": "Open the cupboard.", "tip": "Pronúncia diferente da escrita: 'KÁ-berd'.", "s": "There are some plates in the cupboard.", "sp": "Há alguns pratos no armário."}, {"c": "house", "room": "kitchen", "w": "Table", "t": "Mesa", "ex": "Set the table.", "tip": "'Set the table' = pôr a mesa para comer.", "s": "There is a table in the kitchen.", "sp": "Há uma mesa na cozinha."}, {"c": "house", "room": "bathroom", "w": "Bathroom", "t": "Banheiro", "ex": "Where do you take a shower? — In the bathroom.", "tip": "Bath (banho) + room (cômodo).", "s": "There is a shower in the bathroom.", "sp": "Há um chuveiro no banheiro.", "ans": "I take a shower in the bathroom."}, {"c": "house", "room": "bathroom", "w": "Shower", "t": "Chuveiro / banho de chuveiro", "ex": "Take a shower.", "tip": "Em inglês se 'toma' banho: take a shower.", "s": "There is a shower in the bathroom.", "sp": "Há um chuveiro no banheiro."}, {"c": "house", "room": "bathroom", "w": "Bathtub", "t": "Banheira", "ex": "Relax in the bathtub.", "tip": "Bath (banho) + tub (banheira).", "s": "There is a bathtub in the bathroom.", "sp": "Há uma banheira no banheiro."}, {"c": "house", "room": "bathroom", "w": "Toilet", "t": "Vaso sanitário", "ex": "Flush the toilet.", "tip": "Em inglês americano, 'restroom' é o banheiro público.", "s": "There is a toilet next to the sink.", "sp": "Há um vaso sanitário ao lado da pia."}, {"c": "house", "room": "bathroom", "w": "Sink", "t": "Pia (do banheiro)", "ex": "Wash your hands in the sink.", "tip": "Mesma palavra da pia da cozinha.", "s": "There is a sink in the bathroom.", "sp": "Há uma pia no banheiro."}, {"c": "house", "room": "bathroom", "w": "Mirror", "t": "Espelho", "ex": "Look in the mirror.", "tip": "Plural: mirrors. Pronúncia: 'MI-rer'.", "s": "There is a big mirror over the sink.", "sp": "Há um espelho grande em cima da pia."}, {"c": "house", "room": "bathroom", "w": "Towel", "t": "Toalha", "ex": "A clean towel.", "tip": "Pronúncia: 'TÁ-uel'. Plural: towels.", "s": "There are some towels in the bathroom.", "sp": "Há algumas toalhas no banheiro."}, {"c": "house", "room": "bathroom", "w": "Soap", "t": "Sabonete", "ex": "A bar of soap.", "tip": "'Soap' é incontável: use 'a bar of soap' para um sabonete.", "s": "There is some soap next to the sink.", "sp": "Há um pouco de sabonete ao lado da pia."}], "weeks": [{"id": "0712", "label": "Semana de 07/12", "range": "07/12 a 13/12", "topic": "Some e any", "homework": {"intro": "Today is a party at Dani's house! There is some pizza and there is some chocolate. There are some friends and there is some music. But there isn't any coffee, and there aren't any plates.", "note": "SOME = frases afirmativas (There is some pizza). ANY = frases negativas e perguntas (There isn't any coffee. Is there any water?).", "items": [{"id": "s1", "type": "choice", "q": "There is ___ pizza at the party.", "opts": ["some", "any"], "ans": "some", "expl": "Frase afirmativa: use some.", "full": "There is some pizza at the party."}, {"id": "s2", "type": "choice", "q": "There are ___ friends at the party.", "opts": ["some", "any"], "ans": "some", "expl": "Afirmativa: some (também com plural).", "full": "There are some friends at the party."}, {"id": "s3", "type": "choice", "q": "There isn't ___ coffee.", "opts": ["some", "any"], "ans": "any", "expl": "Frase negativa: use any.", "full": "There isn't any coffee."}, {"id": "s4", "type": "choice", "q": "There aren't ___ plates.", "opts": ["some", "any"], "ans": "any", "expl": "Negativa no plural: any.", "full": "There aren't any plates."}, {"id": "s5", "type": "choice", "q": "Is there ___ water?", "opts": ["some", "any"], "ans": "any", "expl": "Pergunta: use any.", "full": "Is there any water?"}, {"id": "s6", "type": "choice", "q": "Are there ___ chairs in the house?", "opts": ["some", "any"], "ans": "any", "expl": "Pergunta no plural: any.", "full": "Are there any chairs in the house?"}, {"id": "s7", "type": "choice", "q": "Do you want ___ chocolate?", "hint": "Oferecendo algo a alguém.", "opts": ["some", "any"], "ans": "some", "expl": "Ao oferecer algo, usamos some.", "full": "Do you want some chocolate?"}, {"id": "s8", "type": "choice", "q": "I don't have ___ milk.", "opts": ["some", "any"], "ans": "any", "expl": "Negativa (don't have): any.", "full": "I don't have any milk."}, {"id": "s9", "type": "choice", "q": "Is there any pizza at the party?", "hint": "Volte ao texto e confira.", "opts": ["Yes, there is.", "No, there isn't."], "ans": "Yes, there is.", "expl": "No texto: 'There is some pizza'.", "full": "Yes, there is."}, {"id": "s10", "type": "choice", "q": "Is there any coffee at the party?", "hint": "Volte ao texto e confira.", "opts": ["Yes, there is.", "No, there isn't."], "ans": "No, there isn't.", "expl": "No texto: 'there isn't any coffee'.", "full": "No, there isn't."}, {"id": "s11", "type": "type", "q": "Complete: I have ___ friends. (some / any)", "ans": ["some"], "expl": "Afirmativa: some.", "full": "I have some friends."}, {"id": "s12", "type": "type", "q": "Complete: There isn't ___ chocolate. (some / any)", "ans": ["any"], "expl": "Negativa: any.", "full": "There isn't any chocolate."}, {"id": "s13", "type": "type", "q": "Complete: Is there ___ music? (some / any)", "ans": ["any"], "expl": "Pergunta: any.", "full": "Is there any music?"}, {"id": "s14", "type": "type", "q": "Complete: There is ___ rice and beans. (some / any)", "ans": ["some"], "expl": "Afirmativa: some.", "full": "There is some rice and beans."}, {"id": "s15", "type": "write", "q": "Your turn! Write 3 sentences about your kitchen. Use some and any.", "hint": "Ex.: In my kitchen, there is some water...", "model": "In my kitchen, there is some water. There isn't any pizza. Are there any plates? Yes, there are some plates.", "expl": "Compare com o exemplo abaixo."}]}}, {"id": "1412", "label": "Semana de 14/12", "range": "14/12 a 20/12", "topic": "Partes da casa", "homework": {"intro": "Look at Ana's house! In the living room, there is a big couch and there are two armchairs. There is a lamp, but there isn't a television. In the bedroom, there is a bed and there are some pillows. In the kitchen, there is a fridge, a stove and a sink, but there aren't any chairs. In the bathroom, there is a shower and there are some towels.", "items": [{"id": "h1", "type": "choice", "q": "In Ana's living room, there ___ a big couch.", "opts": ["is", "are"], "ans": "is", "expl": "Couch é só um (singular): there is.", "full": "In Ana's living room, there is a big couch."}, {"id": "h2", "type": "choice", "q": "There ___ two armchairs in the living room.", "opts": ["is", "are"], "ans": "are", "expl": "Dois ou mais (plural): there are.", "full": "There are two armchairs in the living room."}, {"id": "h3", "type": "choice", "q": "Is there a television in the living room?", "hint": "Volte ao texto e confira.", "opts": ["Yes, there is.", "No, there isn't."], "ans": "No, there isn't.", "expl": "No texto: 'there isn't a television'.", "full": "No, there isn't a television in the living room."}, {"id": "h4", "type": "choice", "q": "In the bedroom, there are ___ pillows on the bed.", "opts": ["some", "any"], "ans": "some", "expl": "Frase afirmativa: use some.", "full": "In the bedroom, there are some pillows on the bed."}, {"id": "h5", "type": "choice", "q": "In the kitchen, there aren't ___ chairs.", "opts": ["some", "any"], "ans": "any", "expl": "Frase negativa: use any.", "full": "In the kitchen, there aren't any chairs."}, {"id": "h6", "type": "choice", "q": "Are there ___ chairs in the kitchen?", "opts": ["some", "any"], "ans": "any", "expl": "Perguntas também usam any.", "full": "Are there any chairs in the kitchen?"}, {"id": "h7", "type": "type", "q": "Is there a fridge in the kitchen? Write the short answer.", "hint": "Dica: Yes, there ...", "ans": ["yes there is", "yes, there is"], "expl": "A resposta curta é 'Yes, there is.'", "full": "Yes, there is."}, {"id": "h8", "type": "choice", "q": "There are ___ towels in the bathroom.", "opts": ["some", "any"], "ans": "some", "expl": "Afirmativa no plural: some.", "full": "There are some towels in the bathroom."}, {"id": "h9", "type": "choice", "q": "Ana takes a shower in the ___.", "opts": ["bathroom", "kitchen", "bedroom"], "ans": "bathroom", "expl": "Chuveiro (shower) fica no banheiro.", "full": "Ana takes a shower in the bathroom."}, {"id": "h10", "type": "choice", "q": "Ana cooks dinner in the ___.", "opts": ["bedroom", "kitchen", "living room"], "ans": "kitchen", "expl": "Cozinhar = cozinha.", "full": "Ana cooks dinner in the kitchen."}, {"id": "h11", "type": "type", "q": "Ana sleeps in the b _ _ _ _ _ _.", "hint": "Dica: quarto, 7 letras.", "ans": ["bedroom"], "expl": "Bed + room = bedroom.", "full": "Ana sleeps in the bedroom."}, {"id": "h12", "type": "type", "q": "Ana sits on the c _ _ _ h.", "hint": "Dica: sofá.", "ans": ["couch"], "expl": "Couch = sofá.", "full": "Ana sits on the couch."}, {"id": "h13", "type": "type", "q": "Tapete em inglês é: r _ _", "hint": "Dica: 3 letras, fica no chão da sala.", "ans": ["rug"], "expl": "Rug = tapete.", "full": "There is a rug in the living room."}, {"id": "h14", "type": "write", "q": "Your turn! Describe your bedroom. Use there is, there are, some and any.", "hint": "Ex.: In my bedroom, there is a bed...", "model": "In my bedroom, there is a bed and there is a lamp. There are some pillows on the bed. There isn't a television. There aren't any plants.", "expl": "Compare com o exemplo abaixo."}]}}, {"id": "2112", "label": "Semana de 21/12", "range": "21/12 a 27/12", "homework": null}, {"id": "2812", "label": "Semana de 28/12", "range": "28/12 a 03/01", "homework": null}]};
+const GOAL = DATA.goal || 10, DAY = 86400000;
 const KEY = 'flashcards_en_' + DATA.name;
 let mem = null;
 function load(){ try{ const r = localStorage.getItem(KEY); if(r) return JSON.parse(r); }catch(e){} return mem || {p:{}}; }
@@ -126,7 +176,7 @@ const isDue = c => { const p = P(c.id); return p.seen && !p.mastered && p.due <=
 const isDone = c => P(c.id).mastered;
 const shuffle = a => { a = a.slice(); for(let i=a.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [a[i],a[j]]=[a[j],a[i]]; } return a; };
 
-DATA.cards.forEach(c => c.id = c.c + ':' + c.w);
+DATA.cards.forEach(c => c.id = c.c + ':' + c.w + (c.room ? '@' + c.room : ''));
 $('who').textContent = DATA.name;
 
 function speak(t){
@@ -154,7 +204,7 @@ function renderMenu(){
     const nn = pool.filter(isNew).length, rr = pool.filter(isDue).length;
     b.innerHTML = '<span class="ic">'+ic+'</span> <span class="en">'+esc(en)+'</span><span class="pt">'+esc(pt)+'</span>' +
       '<div class="cnt"><span class="pill n">'+nn+' novas</span><span class="pill r">'+rr+' p/ rever</span></div>';
-    b.onclick = () => start(key);
+    b.onclick = () => key === 'house' ? openRooms() : start(key);
     box.appendChild(b);
   };
   mk('all','🚀','Todas as categorias','Misturar tudo', DATA.cards);
@@ -168,9 +218,9 @@ function renderDict(){
   box.innerHTML = '';
   list.forEach(c => {
     const d = document.createElement('details'); d.className = 'entry';
-    d.innerHTML = '<summary><div>'+esc(c.w)+'</div><span>'+esc(c.t)+'</span></summary>' +
+    d.innerHTML = '<summary><div>'+esc(c.w)+(c.room?' <small style="color:var(--mut);font-weight:500">· '+esc(DATA.rooms[c.room].en)+'</small>':'')+'</div><span>'+esc(c.t)+'</span></summary>' +
       '<div class="det"><div>🔊 <button class="mini" data-s="'+esc(c.w)+'">ouvir</button></div>' +
-      '<div><b>Exemplo:</b> '+esc(c.ex)+'</div><div><b>Macete:</b> '+esc(c.tip)+'</div>' +
+      (c.ans?'<div><b>Como responder:</b> '+esc(c.ans)+'</div>':'')+'<div><b>Exemplo:</b> '+esc(c.ex)+'</div><div><b>Macete:</b> '+esc(c.tip)+'</div>' +
       '<div><b>Frase:</b> '+esc(c.s)+' <i>('+esc(c.sp)+')</i></div>' +
       '<button class="rv">Rever esta palavra de novo</button></div>';
     d.querySelector('.mini').onclick = e => { e.preventDefault(); speak(c.w); };
@@ -179,18 +229,20 @@ function renderDict(){
   });
 }
 
-function refresh(){ renderStats(); renderMenu(); renderDict(); }
+function refresh(){ renderStats(); renderMenu(); renderDict(); if(!$('rooms').hidden) renderRooms(); }
 
 let queue = [], curKey = 'all', cur = null, pool = [];
-function start(key){
-  curKey = key;
-  pool = key === 'all' ? DATA.cards : DATA.cards.filter(c => c.c === key);
+let fromRooms = false;
+function start(key, room){
+  curKey = key; fromRooms = key === 'house';
+  $('backBtn').textContent = fromRooms ? '← Voltar aos cômodos' : '← Voltar às categorias';
+  pool = key === 'all' ? DATA.cards : DATA.cards.filter(c => c.c === key && (!room || c.room === room));
   const due = pool.filter(isDue).sort((a,b) => P(a.id).due - P(b.id).due);
   queue = due.concat(shuffle(pool.filter(isNew)));
-  $('menu').hidden = true; $('study').hidden = false;
+  $('menu').hidden = true; $('rooms').hidden = true; $('study').hidden = false;
   next();
 }
-function leave(){ try{ speechSynthesis.cancel(); }catch(e){} $('study').hidden = true; $('menu').hidden = false; refresh(); window.scrollTo({top:0,behavior:'smooth'}); }
+function leave(){ try{ speechSynthesis.cancel(); }catch(e){} $('study').hidden = true; refresh(); if(fromRooms){ openRooms(); } else { $('menu').hidden = false; window.scrollTo({top:0,behavior:'smooth'}); } }
 $('backBtn').onclick = leave;
 
 function next(){
@@ -200,15 +252,16 @@ function next(){
     st.innerHTML = '<div class="empty"><div style="font-size:2rem">🎉</div><b>Nada mais para estudar aqui agora!</b><p>As palavras que você já viu voltam conforme o prazo que escolheu.</p><button class="spk" id="okBtn">Escolher outra categoria</button></div>';
     $('okBtn').onclick = leave; return;
   }
-  const m = DATA.cats[cur.c];
+  const m = DATA.cats[cur.c]; const rm = cur.room ? DATA.rooms[cur.room] : null;
   st.innerHTML =
    '<div class="scene"><div class="card" id="card">' +
-    '<div class="face front"><div class="catlabel">'+m.icon+' '+esc(m.en)+(P(cur.id).seen?' · revisão':' · nova')+'</div>' +
+    '<div class="face front"><div class="catlabel">'+m.icon+' '+esc(m.en)+(rm?' › '+rm.icon+' '+esc(rm.en):'')+(P(cur.id).seen?' · revisão':' · nova')+'</div>' +
      '<div class="word">'+esc(cur.w)+'</div><button class="spk" id="spk">🔊 Ouvir</button>' +
      '<div class="hint">Toque na carta para ver a tradução</div></div>' +
     '<div class="face back"><div class="word sm">'+esc(cur.w)+' <button class="mini" id="spk2">🔊</button></div>' +
      '<div class="tr">'+esc(cur.t)+'</div>' +
      '<div class="blk"><b>Exemplo</b>'+esc(cur.ex)+'</div>' +
+     (cur.ans?'<div class="blk ans"><b>🗣️ Como responder</b>'+esc(cur.ans)+' <button class="mini" id="spk4">🔊</button></div>':'') +
      '<div class="blk tip"><b>💡 Macete</b>'+esc(cur.tip)+'</div>' +
      '<div class="blk"><b>Frase</b>'+esc(cur.s)+' <button class="mini" id="spk3">🔊</button><br><i>'+esc(cur.sp)+'</i></div>' +
     '</div></div></div>' +
@@ -217,6 +270,7 @@ function next(){
   $('spk').onclick = e => { e.stopPropagation(); speak(cur.w); };
   $('spk2').onclick = e => { e.stopPropagation(); speak(cur.w); };
   $('spk3').onclick = e => { e.stopPropagation(); speak(cur.s); };
+  if($('spk4')) $('spk4').onclick = e => { e.stopPropagation(); speak(cur.ans.split(' / ')[0]); };
   card.onclick = () => flip(card);
   setTimeout(() => speak(cur.w), 250);
 }
@@ -228,7 +282,7 @@ function flip(card){
 }
 
 function showQuestion(){
-  const wrong = shuffle(DATA.cards.filter(c => c.t !== cur.t && c.c === cur.c));
+  const wrong = shuffle(DATA.cards.filter(c => c.t !== cur.t && c.c === cur.c && (!cur.room || c.room === cur.room)));
   const more = shuffle(DATA.cards.filter(c => c.t !== cur.t && c.c !== cur.c));
   const seen = new Set([cur.t]); const opts = [{t:cur.t, ok:true}];
   wrong.concat(more).forEach(c => { if(opts.length < 3 && !seen.has(c.t)){ seen.add(c.t); opts.push({t:c.t, ok:false}); } });
@@ -265,12 +319,155 @@ function rate(r){
   } else if(r === 'm'){ p.due = now + 3*DAY; }
   else { p.due = now + 1*DAY; }
   sessionDone++; save(); flipped = false;
-  if(sessionDone === GOAL && !goalToast){ goalToast = true; toast('🎉 Meta cumprida: 10 palavras!'); }
+  if(sessionDone === GOAL && !goalToast){ goalToast = true; toast('🎉 Meta cumprida: '+GOAL+' palavras!'); }
   next();
 }
 
-$('resetBtn').onclick = () => { if(confirm('Apagar todo o seu progresso neste material?')){ S = {p:{}}; sessionDone = 0; goalToast = false; save(); refresh(); } };
+$('resetBtn').onclick = () => { if(confirm('Apagar todo o seu progresso neste material?')){ S = {p:{}}; DATA.weeks.forEach(w => { try{ localStorage.removeItem(KEY + '_hw' + w.id); }catch(e){} }); HW = {a:{},w:''}; if(curW) renderHW(); renderWeeks(); sessionDone = 0; goalToast = false; save(); refresh(); } };
+/* ===== Partes da casa: escolha do cômodo ===== */
+$('roomsBack').onclick = () => { $('rooms').hidden = true; $('menu').hidden = false; refresh(); window.scrollTo({top:0,behavior:'smooth'}); };
+function openRooms(){
+  $('menu').hidden = true; $('study').hidden = true; $('rooms').hidden = false;
+  renderRooms(); window.scrollTo({top:0,behavior:'smooth'});
+}
+function renderRooms(){
+  const box = $('roomGrid'); box.innerHTML = '';
+  const hc = DATA.cards.filter(c => c.c === 'house');
+  const mk = (key, ic, en, pt, pool) => {
+    const b = document.createElement('button'); b.className = 'cat' + (key==='all' ? ' all' : '');
+    b.innerHTML = '<span class="ic">'+ic+'</span> <span class="en">'+esc(en)+'</span><span class="pt">'+esc(pt)+'</span>' +
+      '<div class="cnt"><span class="pill n">'+pool.filter(isNew).length+' novas</span><span class="pill r">'+pool.filter(isDue).length+' p/ rever</span> <span class="ct">'+pool.length+' cards</span></div>';
+    b.onclick = () => start('house', key === 'all' ? null : key);
+    box.appendChild(b);
+  };
+  Object.keys(DATA.rooms).forEach(k => { const r = DATA.rooms[k]; mk(k, r.icon, r.en, r.pt, hc.filter(c => c.room === k)); });
+  mk('all','🏠','A casa inteira','Misturar todos os cômodos', hc);
+}
+
+/* ===== Abas: Flashcards / Homeworks ===== */
+$('tabFc').onclick = () => showTab('fc');
+$('tabHw').onclick = () => showTab('hw');
+function showTab(t){
+  try{ speechSynthesis.cancel(); }catch(e){}
+  $('tabFc').classList.toggle('on', t === 'fc'); $('tabHw').classList.toggle('on', t === 'hw');
+  $('fcView').hidden = t !== 'fc'; $('hwView').hidden = t !== 'hw';
+  if(t === 'hw') showWeeks(); else refresh();
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+
+/* ===== Homeworks por semana ===== */
+const loadHW = w => { try{ const r = localStorage.getItem(KEY + '_hw' + w.id); if(r){ const o = JSON.parse(r); if(!o.a) o.a = {}; return o; } }catch(e){} return {a:{},w:''}; };
+let curW = null, HW = {a:{},w:''};
+function saveHW(){ if(!curW) return; try{ localStorage.setItem(KEY + '_hw' + curW.id, JSON.stringify(HW)); }catch(e){} }
+const normH = s => String(s).toLowerCase().replace(/[.,!?']/g,'').replace(/\s+/g,' ').trim();
+function hwStat(h, st){
+  const items = h.items, g = items.filter(i => i.type !== 'write');
+  return {total: items.length, done: items.filter(i => st.a[i.id]).length, g: g.length, ok: g.filter(i => st.a[i.id] && st.a[i.id].ok).length};
+}
+function renderWeeks(){
+  const box = $('hwWeeks'); box.innerHTML = '';
+  DATA.weeks.forEach(w => {
+    const b = document.createElement('button'); b.className = 'cat';
+    let st;
+    if(w.homework){
+      const s = hwStat(w.homework, loadHW(w));
+      st = s.done === s.total ? '<span class="pill" style="background:var(--okbg);color:var(--ok)">✅ Concluído · ' + s.ok + '/' + s.g + '</span>'
+                              : '<span class="pill n">' + s.done + ' / ' + s.total + ' respondidas</span>';
+      b.onclick = () => openWeek(w);
+    } else { st = '<span class="pill r">🔒 Em breve</span>'; b.disabled = true; }
+    b.innerHTML = '<span class="ic">📅</span> <span class="en">' + esc(w.label) + '</span><span class="pt">' + esc(w.range) + (w.topic ? ' · ' + esc(w.topic) : '') + '</span><div class="cnt">' + st + '</div>';
+    box.appendChild(b);
+  });
+}
+function showWeeks(){ $('hwSec').hidden = true; $('hwList').hidden = false; renderWeeks(); }
+function openWeek(w){
+  curW = w; HW = loadHW(w);
+  $('hwList').hidden = true; $('hwSec').hidden = false;
+  $('hwTitle').textContent = '📝 Homework · ' + w.label;
+  renderHW(); window.scrollTo({top:0,behavior:'smooth'});
+}
+$('hwBack').onclick = () => { try{ speechSynthesis.cancel(); }catch(e){} showWeeks(); window.scrollTo({top:0,behavior:'smooth'}); };
+function hwSummary(){
+  const s = hwStat(curW.homework, HW);
+  $('hwProg').textContent = '✏️ Respondidas: ' + s.done + ' / ' + s.total + '  ·  ✅ Certas: ' + s.ok + ' / ' + s.g;
+  const end = $('hwEnd');
+  if(s.done === s.total){
+    const pct = s.ok / s.g;
+    end.innerHTML = '<div class="hwdone">🎉 Homework concluído! Você acertou <b>' + s.ok + ' de ' + s.g + '</b>. ' +
+      (pct >= .8 ? 'Excelente!' : pct >= .5 ? 'Muito bem, continue praticando!' : 'Revise os cards e tente de novo.') +
+      '<br><button class="spk" id="hwRedo">Refazer o homework</button></div>';
+    $('hwRedo').onclick = () => { HW = {a:{},w:''}; saveHW(); renderHW(); };
+  } else end.innerHTML = '';
+}
+function hwAnswer(it, v, ok){
+  HW.a[it.id] = {v: v, ok: ok}; saveHW();
+  const idx = curW.homework.items.indexOf(it);
+  $('hq' + it.id).replaceWith(hwItem(it, idx));
+  hwSummary();
+}
+function hwItem(it, i){
+  const w = document.createElement('div'); w.className = 'hq'; w.id = 'hq' + it.id;
+  const a = HW.a[it.id];
+  w.innerHTML = '<div class="hqn">' + (i+1) + '</div><div class="hqb"><div class="hqt">' + esc(it.q) + '</div>' +
+    (it.hint ? '<div class="hqh">' + esc(it.hint) + '</div>' : '') + '<div class="hqa"></div></div>';
+  const area = w.querySelector('.hqa');
+  if(it.type === 'choice'){
+    it.opts.forEach(o => {
+      const b = document.createElement('button'); b.className = 'opt'; b.textContent = o;
+      if(a){ b.disabled = true; if(o === it.ans) b.classList.add('ok'); else if(o === a.v) b.classList.add('bad'); }
+      else b.onclick = () => hwAnswer(it, o, o === it.ans);
+      area.appendChild(b);
+    });
+  } else if(it.type === 'type'){
+    const row = document.createElement('div'); row.className = 'hrow';
+    const inp = document.createElement('input'); inp.className = 'hin'; inp.placeholder = 'Escreva aqui...';
+    inp.autocomplete = 'off'; inp.autocapitalize = 'off'; inp.spellcheck = false;
+    const btn = document.createElement('button'); btn.className = 'spk'; btn.textContent = 'Conferir';
+    if(a){ inp.value = a.v; inp.disabled = true; btn.disabled = true; inp.classList.add(a.ok ? 'ok' : 'bad'); }
+    else {
+      const go = () => { const v = inp.value.trim(); if(!v) return; hwAnswer(it, v, (Array.isArray(it.ans) ? it.ans : [it.ans]).some(x => normH(x) === normH(v))); };
+      btn.onclick = go; inp.onkeydown = e => { if(e.key === 'Enter') go(); };
+    }
+    row.appendChild(inp); row.appendChild(btn); area.appendChild(row);
+  } else {
+    const ta = document.createElement('textarea'); ta.className = 'hta'; ta.placeholder = 'Write here... (escreva em inglês)';
+    const btn = document.createElement('button'); btn.className = 'spk'; btn.textContent = 'Salvar e ver exemplo';
+    if(a){ ta.value = a.v; ta.disabled = true; btn.disabled = true; }
+    else btn.onclick = () => { const v = ta.value.trim(); if(v.length < 8){ toast('Escreva pelo menos uma frase 🙂'); return; } hwAnswer(it, v, true); };
+    area.appendChild(ta); area.appendChild(btn);
+  }
+  if(a){
+    const f = document.createElement('div'); f.className = 'fb ' + (it.type === 'write' ? 'good' : a.ok ? 'good' : 'wrong');
+    if(it.type === 'write'){
+      f.innerHTML = '✅ Salvo! <span>' + esc(it.expl || '') + '</span>';
+      const mdl = document.createElement('div'); mdl.className = 'model';
+      mdl.innerHTML = '<b>💡 Exemplo de resposta:</b><br>' + esc(it.model) + ' ';
+      const sp = document.createElement('button'); sp.className = 'mini'; sp.textContent = '🔊'; sp.onclick = () => speak(it.model); mdl.appendChild(sp);
+      area.appendChild(f); area.appendChild(mdl);
+    } else {
+      f.innerHTML = (a.ok ? '✅ Correto! ' : '❌ Quase! ') +
+        (!a.ok && it.type === 'type' ? 'Resposta: <b>' + esc(Array.isArray(it.ans) ? it.ans[0] : it.ans) + '</b>. ' : '') +
+        '<span>' + esc(it.expl || '') + '</span> ';
+      if(it.full){ const sp = document.createElement('button'); sp.className = 'mini'; sp.textContent = '🔊'; sp.onclick = () => speak(it.full); f.appendChild(sp); }
+      area.appendChild(f);
+    }
+  }
+  return w;
+}
+function renderHW(){
+  const H = curW.homework;
+  const box = $('hwBody'); box.innerHTML = '';
+  const intro = document.createElement('div'); intro.className = 'hwintro';
+  intro.innerHTML = '<b>📖 Leia (ou ouça) o texto e responda:</b><p>' + esc(H.intro) + '</p><button class="spk" id="hwSpk">🔊 Ouvir o texto</button>' + (H.note ? '<div class="blk tip" style="margin-top:10px"><b>💡 Lembre</b>' + esc(H.note) + '</div>' : '');
+  box.appendChild(intro);
+  $('hwSpk').onclick = () => speak(H.intro);
+  const prog = document.createElement('div'); prog.className = 'hwprog'; prog.id = 'hwProg'; box.appendChild(prog);
+  H.items.forEach((it, i) => box.appendChild(hwItem(it, i)));
+  const end = document.createElement('div'); end.id = 'hwEnd'; box.appendChild(end);
+  hwSummary();
+}
 refresh();
+renderWeeks();
 </script>
 </body>
 </html>
